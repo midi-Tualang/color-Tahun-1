@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Basic Colours Game</title>
+    <style>
+        body {
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            text-align: center;
+            background-color: #f0f8ff;
+            margin: 0;
+            padding: 20px;
+        }
+        h1 {
+            font-size: 3rem;
+            color: #333;
+        }
+        #message {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin: 20px;
+            color: #444;
+            min-height: 60px;
+        }
+        .color-container {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .color-box {
+            width: 150px;
+            height: 150px;
+            border-radius: 20px;
+            cursor: pointer;
+            border: 6px solid #fff;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+            transition: transform 0.2s;
+        }
+        .color-box:hover {
+            transform: scale(1.1);
+        }
+        #start-btn {
+            font-size: 2rem;
+            padding: 15px 40px;
+            background-color: #ff9800;
+            color: white;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            box-shadow: 0 6px 0 #e65100;
+            margin-bottom: 20px;
+        }
+        #start-btn:active {
+            transform: translateY(6px);
+            box-shadow: none;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Find the Colour!</h1>
+    <button id="start-btn" onclick="startGame()">Start Game 🎮</button>
+    <div id="message">Press Start to Play!</div>
+    
+    <div class="color-container" id="color-container" style="display: none;">
+        <!-- Kotak warna akan dijana oleh JavaScript -->
+    </div>
+
+    <script>
+        const colors = [
+            { name: 'Red', hex: '#ff0000' },
+            { name: 'Blue', hex: '#0000ff' },
+            { name: 'Yellow', hex: '#ffff00' },
+            { name: 'Green', hex: '#008000' }
+        ];
+
+        let targetColor = "";
+
+        // Fungsi untuk bercakap (Text-to-Speech)
+        function speak(text) {
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'en-US';
+            utterance.rate = 0.9; // Perlahankan sedikit untuk budak Tahun 1
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function startGame() {
+            document.getElementById('start-btn').style.display = 'none';
+            document.getElementById('color-container').style.display = 'flex';
+            nextRound();
+        }
+
+        function nextRound() {
+            // Pilih warna secara rawak
+            const randomIndex = Math.floor(Math.random() * colors.length);
+            targetColor = colors[randomIndex].name;
+            
+            // Kemaskini teks dan mainkan suara
+            document.getElementById('message').innerText = `Where is ${targetColor}?`;
+            document.getElementById('message').style.color = '#333';
+            speak(`Where is ${targetColor}?`);
+
+            renderColors();
+        }
+
+        function renderColors() {
+            const container = document.getElementById('color-container');
+            container.innerHTML = '';
+
+            // Kocok (shuffle) kedudukan warna supaya tidak sama setiap kali
+            const shuffledColors = [...colors].sort(() => 0.5 - Math.random());
+
+            shuffledColors.forEach(color => {
+                const box = document.createElement('div');
+                box.className = 'color-box';
+                box.style.backgroundColor = color.hex;
+                
+                // Jika murid klik pada kotak warna
+                box.onclick = () => checkAnswer(color.name);
+                
+                container.appendChild(box);
+            });
+        }
+
+        function checkAnswer(selectedColor) {
+            if (selectedColor === targetColor) {
+                // Jawapan betul
+                document.getElementById('message').innerText = "Very Good! 🌟";
+                document.getElementById('message').style.color = 'green';
+                speak("Very good!");
+                
+                // Teruskan ke pusingan seterusnya selepas 2 saat
+                setTimeout(() => {
+                    nextRound();
+                }, 2000);
+            } else {
+                // Jawapan salah
+                document.getElementById('message').innerText = "Try Again! ❌";
+                document.getElementById('message').style.color = 'red';
+                speak("Try again.");
+                
+                // Ulang arahan mencari warna asal selepas 1.5 saat
+                setTimeout(() => {
+                    document.getElementById('message').innerText = `Where is ${targetColor}?`;
+                    document.getElementById('message').style.color = '#333';
+                    speak(`Where is ${targetColor}?`);
+                }, 1500);
+            }
+        }
+    </script>
+</body>
+</html>
